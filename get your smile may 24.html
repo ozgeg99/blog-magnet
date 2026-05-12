@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dentakay | Compact Days to Smile Journey</title>
+  <style>
+    :root {
+      --dk-navy: #071a33;
+      --dk-navy-soft: #0d2c55;
+      --dk-blue: #2f7df6;
+      --dk-cyan: #65d6ff;
+      --dk-gold: #f4b942;
+      --dk-cream: #fff6df;
+      --dk-text: #243044;
+      --dk-text-light: #526074;
+      --dk-shadow: 0 16px 34px rgba(7, 26, 51, 0.18);
+      --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      margin: 0;
+      padding: 28px 12px;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: var(--dk-text);
+      line-height: 1.6;
+    }
+
+    .blog-container {
+      max-width: 740px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 22px;
+      padding: clamp(18px, 4vw, 30px);
+      box-shadow: 0 10px 32px rgba(0,0,0,.05);
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      color: var(--dk-navy);
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+      margin: 0 0 16px;
+    }
+
+    .blog-container p {
+      font-size: 17px;
+      color: var(--dk-text-light);
+      margin: 0 0 14px;
+      line-height: 1.72;
+    }
+
+    .smile-widget {
+      position: relative;
+      margin: 18px 0;
+      border-radius: 22px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 94% 0%, rgba(244,185,66,0.34), transparent 26%),
+        radial-gradient(circle at 3% 100%, rgba(101,214,255,0.16), transparent 34%),
+        linear-gradient(145deg, var(--dk-navy) 0%, #102a4d 100%);
+      box-shadow: var(--dk-shadow);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .smile-widget::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 18px 18px;
+      mask-image: linear-gradient(120deg, rgba(0,0,0,.95), rgba(0,0,0,.25));
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .widget-closed {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      padding: 5px 9px;
+      border-radius: 100px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.075em;
+      color: #d9efff;
+      margin-bottom: 7px;
+      backdrop-filter: blur(6px);
+    }
+
+    .widget-title {
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.06;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.05em;
+      text-wrap: balance;
+    }
+
+    .widget-title span { color: var(--dk-gold); white-space: nowrap; }
+
+    .micro-hint {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .micro-hint-dots {
+      display: inline-flex;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .micro-hint-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.35);
+    }
+
+    .micro-hint-dots i:first-child { background: var(--dk-cyan); }
+    .micro-hint-dots i:last-child { background: var(--dk-gold); }
+
+    .journey-side {
+      min-width: 0;
+    }
+
+    .date-header {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: rgba(255,255,255,.82);
+    }
+
+    .date-pill {
+      background: rgba(255,255,255,0.12);
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(6px);
+    }
+
+    .date-pill.final {
+      background: var(--dk-gold);
+      color: var(--dk-navy);
+      border: none;
+      box-shadow: 0 5px 16px rgba(244,185,66,0.26);
+    }
+
+    .route-wrapper {
+      position: relative;
+      height: 44px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .route-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .path-bg,
+    .path-progress {
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    .path-bg { stroke: rgba(255,255,255,0.18); }
+
+    .path-progress {
+      stroke: var(--dk-cyan);
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      transition: stroke-dashoffset .9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .is-open .path-progress { stroke-dashoffset: 0; }
+
+    .marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 21px;
+      height: 21px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+      z-index: 2;
+      border: 1.5px solid rgba(101,214,255,.65);
+    }
+
+    .marker.highlight { border-color: var(--dk-gold); }
+
+    .marker-plane {
+      position: absolute;
+      font-size: 14px;
+      transition: left .55s cubic-bezier(0.34, 1.56, 0.64, 1), top .55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 3;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+      animation: floatPlane 3s ease-in-out infinite;
+    }
+
+    @keyframes floatPlane {
+      0%, 100% { transform: translateY(0) rotate(16deg); }
+      50% { transform: translateY(-4px) rotate(20deg); }
+    }
+
+    .toggle-btn {
+      width: 100%;
+      background: #fff;
+      color: var(--dk-navy);
+      border: none;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    }
+
+    .toggle-btn:hover,
+    .toggle-btn:focus-visible {
+      background: var(--dk-cream);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .reveal-section {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.36s ease;
+    }
+
+    .is-open .reveal-section { grid-template-rows: 1fr; }
+
+    .reveal-inner {
+      overflow: hidden;
+    }
+
+    .reveal-content {
+      margin: 0 16px 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.13);
+    }
+
+    .tabs-container {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .step-tab {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 13px;
+      min-height: 54px;
+      padding: 7px 5px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.65);
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .step-tab.active,
+    .step-tab:hover,
+    .step-tab:focus-visible {
+      background: #fff;
+      color: var(--dk-navy);
+      border-color: #fff;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+      outline: none;
+    }
+
+    .step-tab .icon {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+
+    .step-tab .label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-tab .date {
+      font-size: 9px;
+      opacity: 0.75;
+      margin-top: 3px;
+      font-weight: 800;
+      color: var(--dk-cyan);
+    }
+
+    .step-tab.active .date,
+    .step-tab:hover .date,
+    .step-tab:focus-visible .date { color: var(--dk-blue); opacity: 1; }
+
+    .detail-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 12px;
+      color: var(--dk-navy);
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 9px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.11);
+    }
+
+    .detail-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #f0f7ff, #fff6df);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .detail-text h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    .detail-text p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--dk-text-light);
+      line-height: 1.4;
+    }
+
+    .nav-btn {
+      background: var(--dk-navy);
+      color: #fff;
+      border: none;
+      min-width: 84px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover,
+    .nav-btn:focus-visible {
+      transform: translateY(-1px);
+      background: var(--dk-blue);
+      outline: none;
+    }
+
+    .nav-btn.finish { background: var(--dk-gold); color: var(--dk-navy); }
+
+    .cta-box {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 15px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .cta-box.is-highlighted {
+      border-color: var(--dk-gold);
+      box-shadow: 0 0 0 3px rgba(244,185,66,.18);
+    }
+
+    .cta-info h4 {
+      margin: 0 0 2px;
+      font-size: 13.5px;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    .cta-info p {
+      margin: 0;
+      font-size: 10.8px;
+      color: rgba(255,255,255,.68);
+      line-height: 1.25;
+    }
+
+    .cta-form {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cta-form input {
+      background: rgba(255,255,255,0.11);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 0 10px;
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+      width: 132px;
+      height: 34px;
+      transition: border-color 0.3s, box-shadow .2s ease;
+    }
+
+    .cta-form input::placeholder { color: rgba(255,255,255,.62); }
+
+    .cta-form input:focus {
+      border-color: var(--dk-gold);
+      box-shadow: 0 0 0 3px rgba(244,185,66,.18);
+    }
+
+    .cta-form button {
+      background: var(--dk-gold);
+      border: none;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--dk-navy);
+      height: 34px;
+      transition: var(--transition);
+    }
+
+    .cta-form button:hover,
+    .cta-form button:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .success-msg {
+      display: none;
+      font-size: 12px;
+      color: var(--dk-cyan);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .submitted .cta-form { display: none; }
+    .submitted .success-msg { display: block; }
+
+    .micro-disclaimer {
+      margin: 5px 2px 0;
+      color: rgba(255,255,255,.34);
+      font-size: 8.5px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 650px) {
+      body { padding: 18px 10px; }
+      .blog-container { padding: 16px; }
+      .blog-container p { font-size: 16px; line-height: 1.65; }
+      .smile-widget { margin: 14px -2px; border-radius: 20px; }
+
+      .widget-closed {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .widget-title {
+        font-size: 21px;
+        line-height: 1.06;
+      }
+
+      .micro-hint { font-size: 11px; margin-top: 7px; }
+
+      .journey-side {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .date-header {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        font-size: 9.5px;
+      }
+
+      .route-wrapper {
+        margin: 0;
+        height: 38px;
+      }
+
+      .marker {
+        width: 18px;
+        height: 18px;
+        font-size: 8px;
+      }
+
+      .marker-plane { font-size: 12px; }
+
+      .toggle-btn {
+        width: auto;
+        min-width: 124px;
+        height: 36px;
+        padding: 0 12px;
+        font-size: 11.5px;
+      }
+
+      .reveal-content {
+        margin: 0 14px 9px;
+        padding-top: 10px;
+      }
+
+      .tabs-container {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        margin-right: -14px;
+        scrollbar-width: none;
+      }
+
+      .tabs-container::-webkit-scrollbar { display: none; }
+
+      .step-tab {
+        flex: 0 0 82px;
+        min-height: 54px;
+      }
+
+      .detail-card {
+        grid-template-columns: 46px minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+        padding: 11px;
+      }
+
+      .detail-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 15px;
+        font-size: 21px;
+      }
+
+      .detail-text h3 { font-size: 17px; }
+      .detail-text p { font-size: 12px; }
+
+      .nav-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+
+      .cta-box {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .cta-form {
+        display: grid;
+        grid-template-columns: 1fr auto;
+      }
+
+      .cta-form input { width: 100%; }
+    }
+
+    @media (max-width: 400px) {
+      .widget-title { font-size: 19px; }
+      .date-header { display: none; }
+      .journey-side { grid-template-columns: 1fr; }
+      .toggle-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blog-container">
+    <header>
+      <h1>How Long Does a Smile Makeover Take in Turkey?</h1>
+      <p>For many patients, the first step is not travelling immediately, but sharing photos and receiving initial guidance from home.</p>
+    </header>
+
+    <section class="smile-widget" id="smileWidget" aria-label="Days to Smile Journey">
+      <div class="widget-closed">
+        <div>
+          <div class="kicker">✨ Days to Smile</div>
+          <h2 class="widget-title">
+            If you start today, your smile moment could begin by <span id="finalDateDisplay">...</span>.
+          </h2>
+          <div class="micro-hint">
+            <span class="micro-hint-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            Message → consult → plan → Turkey → treatment → smile
+          </div>
+        </div>
+
+        <div class="journey-side">
+          <div class="date-header" aria-hidden="true">
+            <span class="date-pill" id="startDatePill">...</span>
+            <span>→</span>
+            <span class="date-pill final" id="endDatePill">...</span>
+          </div>
+
+          <div class="route-wrapper" aria-hidden="true">
+            <svg class="route-svg" viewBox="0 0 600 60" preserveAspectRatio="none">
+              <path class="path-bg" d="M20,45 Q80,10 140,45 T260,45 T380,45 T500,45 T580,15" />
+              <path id="progressPath" class="path-progress" d="M20,45 Q80,10 140,45 T260,45 T380,45 T500,45 T580,15" />
+            </svg>
+            <div class="marker" style="left: 3.3%; top: 75%">💬</div>
+            <div class="marker" style="left: 23%; top: 25%">🎧</div>
+            <div class="marker" style="left: 43%; top: 75%">📋</div>
+            <div class="marker" style="left: 63%; top: 75%">✈️</div>
+            <div class="marker" style="left: 83%; top: 75%">🦷</div>
+            <div class="marker highlight" style="left: 96.6%; top: 25%">✨</div>
+            <div id="plane" class="marker-plane" style="left: 3.3%; top: 75%">✈️</div>
+          </div>
+
+          <button class="toggle-btn" id="toggleTimeline" type="button" aria-expanded="false" aria-controls="timelineReveal">
+            See my timeline ↓
+          </button>
+        </div>
+      </div>
+
+      <div class="reveal-section" id="timelineReveal">
+        <div class="reveal-inner">
+          <div class="reveal-content">
+            <div class="tabs-container" id="tabsScroll" aria-label="Timeline steps"></div>
+
+            <div class="detail-card" id="detailCard" aria-live="polite">
+              <div class="detail-icon" id="dIcon">💬</div>
+              <div class="detail-text">
+                <h3 id="dTitle">Step Name</h3>
+                <p id="dCopy">Step description goes here.</p>
+              </div>
+              <button class="nav-btn" id="nextStepBtn" type="button">Next →</button>
+            </div>
+
+            <div class="cta-box" id="ctaBox">
+              <div class="cta-info">
+                <h4>Want your real timeline?</h4>
+                <p>Start now and our team will guide the next step.</p>
+              </div>
+              <form class="cta-form" id="ctaForm">
+                <input type="tel" placeholder="WhatsApp" aria-label="WhatsApp number" required />
+                <button type="submit">Start</button>
+              </form>
+              <div class="success-msg">Thank you. A coordinator will message you soon.</div>
+            </div>
+
+            <p class="micro-disclaimer">Example only. Actual timelines depend on clinical suitability, treatment type, travel plans, and dentist availability.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p>Once your initial plan is ready, the travel stage can be discussed around your availability. Your in-person examination is still essential because the final plan can only be confirmed by a dentist after a clinical assessment.</p>
+  </div>
+
+  <script>
+    (function () {
+      const stepsData = [
+        { days: 0, icon: '💬', label: 'Message', title: 'Start the Conversation', copy: 'Share your smile goals and a few photos so the team can understand your starting point.' },
+        { days: 1, icon: '🎧', label: 'Consult', title: 'Online Guidance', copy: 'A coordinator reviews your case with the clinical team and explains your possible options.' },
+        { days: 4, icon: '📋', label: 'Plan', title: 'Initial Plan', copy: 'You receive estimated treatment guidance, pricing direction, and travel next steps.' },
+        { days: 9, icon: '✈️', label: 'Travel', title: 'Arrival in Turkey', copy: 'Your airport transfer and hotel arrival can be planned around your appointment schedule.' },
+        { days: 10, icon: '🦷', label: 'Clinic', title: 'Treatment Days', copy: 'Your in-person examination confirms the plan before treatment appointments begin.' },
+        { days: 13, icon: '✨', label: 'Smile', title: 'Smile Moment', copy: 'You could see the first visible results of your new smile journey before heading home.' }
+      ];
+
+      const widget = document.getElementById('smileWidget');
+      const toggleBtn = document.getElementById('toggleTimeline');
+      const tabsContainer = document.getElementById('tabsScroll');
+      const dIcon = document.getElementById('dIcon');
+      const dTitle = document.getElementById('dTitle');
+      const dCopy = document.getElementById('dCopy');
+      const nextBtn = document.getElementById('nextStepBtn');
+      const plane = document.getElementById('plane');
+      const progressPath = document.getElementById('progressPath');
+      const ctaBox = document.getElementById('ctaBox');
+      const ctaForm = document.getElementById('ctaForm');
+      const ctaInput = ctaForm.querySelector('input');
+
+      let currentStep = 0;
+      const today = new Date();
+
+      function addDays(date, days) {
+        const next = new Date(date.getTime());
+        next.setDate(next.getDate() + days);
+        return next;
+      }
+
+      function formatDate(date) {
+        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      }
+
+      const finalDate = addDays(today, 13);
+      document.getElementById('finalDateDisplay').textContent = formatDate(finalDate);
+      document.getElementById('startDatePill').textContent = formatDate(today);
+      document.getElementById('endDatePill').textContent = formatDate(finalDate);
+
+      function stepDate(step) {
+        return formatDate(addDays(today, step.days));
+      }
+
+      function renderTabs() {
+        tabsContainer.innerHTML = stepsData.map(function (step, idx) {
+          return `
+            <button class="step-tab ${idx === currentStep ? 'active' : ''}" type="button" data-step="${idx}" aria-pressed="${idx === currentStep}">
+              <span class="icon">${step.icon}</span>
+              <span class="label">${step.label}</span>
+              <div class="date">${stepDate(step)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function movePlane(idx) {
+        const percentages = [3.3, 23, 43, 63, 83, 96.6];
+        const heights = [75, 25, 75, 75, 75, 25];
+        plane.style.left = percentages[idx] + '%';
+        plane.style.top = heights[idx] + '%';
+        progressPath.style.strokeDashoffset = 600 - (600 * (percentages[idx] / 100));
+      }
+
+      function scrollTabIntoView(idx) {
+        const tab = tabsContainer.querySelector('[data-step="' + idx + '"]');
+        if (tab) tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+
+      function updateStep(idx, shouldScroll) {
+        currentStep = Math.max(0, Math.min(idx, stepsData.length - 1));
+        const step = stepsData[currentStep];
+
+        dIcon.textContent = step.icon;
+        dTitle.textContent = step.title;
+        dCopy.textContent = step.copy;
+        nextBtn.textContent = currentStep === stepsData.length - 1 ? 'Start now →' : 'Next →';
+        nextBtn.classList.toggle('finish', currentStep === stepsData.length - 1);
+
+        movePlane(currentStep);
+        renderTabs();
+        if (shouldScroll) scrollTabIntoView(currentStep);
+      }
+
+      tabsContainer.addEventListener('click', function (event) {
+        const tab = event.target.closest('.step-tab');
+        if (!tab) return;
+        updateStep(Number(tab.dataset.step), true);
+      });
+
+      toggleBtn.addEventListener('click', function () {
+        const isOpen = widget.classList.toggle('is-open');
+        toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        toggleBtn.textContent = isOpen ? 'Hide timeline ↑' : 'See my timeline ↓';
+        if (isOpen) updateStep(currentStep, true);
+      });
+
+      nextBtn.addEventListener('click', function () {
+        if (currentStep < stepsData.length - 1) {
+          updateStep(currentStep + 1, true);
+          return;
+        }
+        ctaBox.classList.add('is-highlighted');
+        ctaInput.focus({ preventScroll: true });
+        setTimeout(function () { ctaBox.classList.remove('is-highlighted'); }, 900);
+      });
+
+      ctaForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        ctaBox.classList.add('submitted');
+      });
+
+      updateStep(0, false);
+    })();
+  </script>
+</body>
+</html>

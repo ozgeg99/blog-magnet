@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guarantee Gap Mini Magnet</title>
+  <style>
+    :root {
+      --ink: #123235;
+      --muted: #5f777a;
+      --aqua: #35c7c9;
+      --aqua-dark: #11979b;
+      --gold: #d9a64a;
+      --cream: #fff5e5;
+      --white: #ffffff;
+      --soft: #f3fbfb;
+      --line: rgba(18, 50, 53, 0.13);
+      --shadow: 0 18px 48px rgba(18, 50, 53, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #effafa 0%, #ffffff 50%, #fff3df 100%);
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      padding: 26px 14px;
+    }
+
+    .article-shell {
+      width: min(720px, 100%);
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 28px;
+      padding: clamp(16px, 4vw, 32px);
+      box-shadow: 0 22px 80px rgba(18, 50, 53, 0.08);
+      backdrop-filter: blur(18px);
+    }
+
+    .article-copy {
+      margin: 0;
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.65;
+      color: #344e52;
+    }
+
+    .article-copy.top { margin-bottom: 14px; }
+    .article-copy.bottom { margin-top: 14px; }
+
+    .magnet {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(53, 199, 201, .22), transparent 28%),
+        radial-gradient(circle at 92% 86%, rgba(217, 166, 74, .24), transparent 32%),
+        linear-gradient(135deg, #ffffff 0%, #f7ffff 55%, #fff8ee 100%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+    }
+
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 1;
+      padding: 16px;
+    }
+
+    .screen.active {
+      display: block;
+      animation: in .24s ease both;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 18px;
+      align-items: center;
+      min-height: 204px;
+    }
+
+    .ticket-zone {
+      position: relative;
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+    }
+
+    .blob {
+      position: absolute;
+      width: 154px;
+      height: 154px;
+      border-radius: 42% 58% 56% 44%;
+      background: linear-gradient(145deg, #183c40, #25666b);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+      animation: wobble 5s ease-in-out infinite;
+    }
+
+    .ticket {
+      position: relative;
+      width: 142px;
+      min-height: 112px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(18, 50, 53, .12);
+      box-shadow: 0 16px 30px rgba(18,50,53,.22);
+      transform: rotate(-6deg);
+      padding: 15px 12px 12px;
+      display: grid;
+      align-content: center;
+      gap: 7px;
+      z-index: 2;
+    }
+
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #225c61;
+      transform: translateY(-50%);
+    }
+
+    .ticket::before { left: -9px; }
+    .ticket::after { right: -9px; }
+
+    .ticket-label {
+      color: var(--aqua-dark);
+      font-size: 9px;
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .ticket-main {
+      font-size: 24px;
+      line-height: .9;
+      font-weight: 950;
+      letter-spacing: -.06em;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .ticket-sub {
+      font-size: 10px;
+      line-height: 1.1;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .stamp {
+      position: absolute;
+      right: 10px;
+      top: 14px;
+      border: 2px solid rgba(217,166,74,.78);
+      background: var(--cream);
+      color: #9c7223;
+      transform: rotate(8deg);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 10px;
+      font-weight: 950;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      z-index: 3;
+    }
+
+    .copy { min-width: 0; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--aqua-dark);
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .headline {
+      margin: 0;
+      max-width: 430px;
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: .94;
+      letter-spacing: -.06em;
+      font-weight: 950;
+    }
+
+    .body {
+      margin: 10px 0 15px;
+      max-width: 420px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 13px 18px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--aqua), var(--aqua-dark));
+      box-shadow: 0 12px 24px rgba(17,151,155,.25);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 950;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(17,151,155,.32); }
+    .button:focus-visible { outline: 3px solid rgba(53,199,201,.45); outline-offset: 3px; }
+
+    .whatsapp { background: linear-gradient(135deg, #25d366, #128c7e); box-shadow: 0 12px 24px rgba(18,140,126,.24); }
+
+    .visual-reveal {
+      margin: 12px 0 10px;
+      max-width: 470px;
+    }
+
+    .terms {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .term {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 12px 8px 11px;
+      text-align: center;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(17,151,155,.18);
+      box-shadow: 0 8px 18px rgba(18,50,53,.06);
+    }
+
+    .term::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, var(--aqua), var(--gold));
+    }
+
+    .term strong {
+      display: block;
+      font-size: 23px;
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .term span {
+      display: block;
+      margin-top: 5px;
+      color: var(--aqua-dark);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .support-tags {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      min-height: 48px;
+      border-radius: 15px;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(18,50,53,.09);
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      padding: 7px 6px;
+      text-align: center;
+      color: #345357;
+      font-size: 11px;
+      line-height: 1.1;
+      font-weight: 850;
+    }
+
+    .tag-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(53,199,201,.17);
+      color: var(--aqua-dark);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .footnote {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+
+    .cta-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .micro {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+      max-width: 190px;
+    }
+
+    @keyframes wobble {
+      0%, 100% { border-radius: 42% 58% 56% 44%; transform: rotate(0deg) scale(1); }
+      50% { border-radius: 56% 44% 42% 58%; transform: rotate(4deg) scale(1.04); }
+    }
+
+    @keyframes in {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 14px; }
+      .article-shell { border-radius: 22px; padding: 14px; }
+      .article-copy { font-size: 14px; line-height: 1.55; }
+      .article-copy.top { margin-bottom: 12px; }
+      .article-copy.bottom { margin-top: 12px; }
+
+      .magnet { border-radius: 24px; }
+      .screen { padding: 12px; }
+      .layout {
+        grid-template-columns: 96px 1fr;
+        gap: 11px;
+        min-height: 156px;
+      }
+
+      .ticket-zone { min-height: 132px; }
+      .blob { width: 94px; height: 112px; border-radius: 32px; }
+      .ticket {
+        width: 82px;
+        min-height: 92px;
+        border-radius: 16px;
+        padding: 12px 7px 9px;
+        gap: 5px;
+      }
+      .ticket::before, .ticket::after { width: 13px; height: 13px; }
+      .ticket::before { left: -7px; }
+      .ticket::after { right: -7px; }
+      .ticket-label { font-size: 6.5px; }
+      .ticket-main { font-size: 17px; }
+      .ticket-sub { font-size: 7.5px; }
+      .stamp { right: 1px; top: 8px; padding: 5px 7px; font-size: 7px; }
+
+      .eyebrow { font-size: 9px; margin-bottom: 6px; }
+      .headline { font-size: 25px; line-height: .98; max-width: 100%; }
+      .body { font-size: 12.5px; line-height: 1.34; margin: 8px 0 10px; max-width: 100%; }
+      .button { width: 100%; min-height: 42px; padding: 11px 12px; font-size: 12.5px; }
+
+      .screen.reveal-screen.active .layout { grid-template-columns: 1fr; gap: 8px; }
+      .screen.reveal-screen.active .ticket-zone { display: none; }
+
+      .screen.reveal-screen.active .headline {
+        font-size: 30px;
+      }
+
+      .screen.reveal-screen.active .body {
+        margin-bottom: 8px;
+      }
+
+      .visual-reveal { margin: 9px 0 9px; max-width: 100%; }
+      .terms { gap: 6px; }
+      .term { border-radius: 15px; padding: 10px 5px 9px; }
+      .term strong { font-size: 18px; }
+      .term span { font-size: 7px; }
+
+      .support-tags {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-top: 7px;
+      }
+
+      .tag {
+        min-height: 42px;
+        border-radius: 13px;
+        font-size: 10.5px;
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .tag-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+        flex: 0 0 auto;
+      }
+
+      .footnote { font-size: 9.8px; margin-top: 6px; }
+      .cta-line { gap: 7px; margin-top: 9px; }
+      .micro { max-width: 100%; font-size: 10.5px; }
+    }
+
+    @media (max-width: 380px) {
+      .layout { grid-template-columns: 86px 1fr; gap: 9px; }
+      .headline { font-size: 23px; }
+      .body { font-size: 12px; }
+      .ticket-zone { min-height: 126px; }
+      .ticket { width: 76px; }
+      .screen.reveal-screen.active .headline { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="article-shell">
+    <p class="article-copy top">
+      When comparing dental treatment abroad, most people start with the price. But the real question is not only what the treatment costs.
+    </p>
+
+    <section class="magnet" id="magnet" aria-label="Guarantee gap mini lead magnet">
+      <div class="screen hook-screen active" id="hookScreen">
+        <div class="layout">
+          <div class="ticket-zone" aria-hidden="true">
+            <div class="blob"></div>
+            <div class="ticket">
+              <div class="ticket-label">Do not miss</div>
+              <div class="ticket-main">Support?</div>
+              <div class="ticket-sub">Before you choose</div>
+            </div>
+            <div class="stamp">Tap</div>
+          </div>
+
+          <div class="copy">
+            <p class="eyebrow">Guarantee gap</p>
+            <h1 class="headline">Not every clinic includes the same level of support.</h1>
+            <p class="body">Before choosing dental treatment abroad, check how the clinic explains guarantees, care guidance, and follow-up support.</p>
+            <button class="button" type="button" onclick="revealMagnet()">Check the guarantee gap <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen reveal-screen" id="revealScreen">
+        <div class="layout">
+          <div class="ticket-zone" aria-hidden="true">
+            <div class="blob"></div>
+            <div class="ticket">
+              <div class="ticket-label">Dentakay cover</div>
+              <div class="ticket-main">5 / 7 / Life</div>
+              <div class="ticket-sub">depending on procedure</div>
+            </div>
+            <div class="stamp">Clear</div>
+          </div>
+
+          <div class="copy">
+            <p class="eyebrow">Dentakay smile support</p>
+            <h2 class="headline">More than treatment.</h2>
+            <p class="body">Guarantee options may include 5 years, 7 years, or lifetime, depending on the procedure.</p>
+
+            <div class="visual-reveal">
+              <div class="terms" aria-label="Guarantee options">
+                <div class="term"><strong>5 yr</strong><span>selected treatments</span></div>
+                <div class="term"><strong>7 yr</strong><span>selected treatments</span></div>
+                <div class="term"><strong>Life</strong><span>selected treatments</span></div>
+              </div>
+
+              <div class="support-tags" aria-label="Support features">
+                <div class="tag"><span class="tag-icon">✓</span><span>Guarantee clarity</span></div>
+                <div class="tag"><span class="tag-icon">✓</span><span>Care guidance</span></div>
+                <div class="tag"><span class="tag-icon">✓</span><span>Local support</span></div>
+                <div class="tag"><span class="tag-icon">✓</span><span>Fly-back cover*</span></div>
+              </div>
+
+              <p class="footnote">*When clinically necessary and eligible.</p>
+            </div>
+
+            <div class="cta-line">
+              <button class="button whatsapp" type="button">Ask what my treatment includes <span aria-hidden="true">→</span></button>
+              <span class="micro">We’ll explain what applies to your treatment plan.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="article-copy bottom">
+      A clear guarantee and simple care guidance can make the treatment decision easier, especially when you are planning your smile journey from another country.
+    </p>
+  </main>
+
+  <script>
+    function revealMagnet() {
+      document.getElementById('hookScreen').classList.remove('active');
+      document.getElementById('revealScreen').classList.add('active');
+    }
+  </script>
+</body>
+</html>

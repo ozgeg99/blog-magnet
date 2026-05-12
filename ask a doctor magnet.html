@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Sticker Blog Magnet Demo</title>
+  <style>
+    :root {
+      --dk-blue: #0d3f66;
+      --dk-blue-soft: #eaf4fb;
+      --dk-gold: #c8a15a;
+      --dk-ink: #25313a;
+      --dk-muted: #6b7b88;
+      --dk-border: #d8e5ee;
+      --dk-white: #ffffff;
+      --shadow-pop: 0 18px 44px rgba(13, 63, 102, 0.18);
+      --shadow-soft: 0 12px 28px rgba(13, 63, 102, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fbfd 0%, #ffffff 100%);
+      color: var(--dk-ink);
+      padding: 34px 14px 80px;
+    }
+
+    .demo-page {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .demo-label {
+      display: inline-flex;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--dk-blue-soft);
+      color: var(--dk-blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .article {
+      font-size: 17px;
+      line-height: 1.72;
+      color: #32404a;
+    }
+
+    .article p { margin: 0 0 16px; }
+
+    /* Main concept: a visual sticker, not a modal. */
+    .doctor-sticker {
+      float: right;
+      width: 252px;
+      margin: 6px -10px 12px 18px;
+      position: relative;
+      isolation: isolate;
+      animation: stickerIn 0.55s ease both;
+    }
+
+    .doctor-sticker-card {
+      position: relative;
+      min-height: 122px;
+      padding: 15px 13px 13px 102px;
+      border-radius: 26px;
+      background: #ffffff;
+      border: 1px solid rgba(13, 63, 102, 0.12);
+      box-shadow: var(--shadow-pop);
+      overflow: visible;
+    }
+
+    .doctor-sticker-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(200, 161, 90, 0.28), transparent 35%),
+        linear-gradient(135deg, rgba(234, 244, 251, 0.96), rgba(255,255,255,0) 72%);
+    }
+
+    .doctor-sticker-card::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      bottom: -7px;
+      width: 22px;
+      height: 22px;
+      background: #ffffff;
+      border-right: 1px solid rgba(13, 63, 102, 0.12);
+      border-bottom: 1px solid rgba(13, 63, 102, 0.12);
+      transform: rotate(45deg);
+      z-index: -1;
+    }
+
+    .doctor-cutout-wrap {
+      position: absolute;
+      left: -18px;
+      bottom: 0;
+      width: 122px;
+      height: 154px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .doctor-halo {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      width: 94px;
+      height: 94px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(200,161,90,0.32), rgba(13,63,102,0.08));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.8);
+    }
+
+    .doctor-cutout {
+      position: absolute;
+      left: -4px;
+      bottom: 0;
+      width: 124px;
+      height: 154px;
+      object-fit: cover;
+      object-position: center top;
+      filter: drop-shadow(0 12px 22px rgba(13,63,102,0.24));
+      clip-path: polygon(10% 0, 92% 0, 98% 100%, 0 100%);
+    }
+
+    .online-pill {
+      position: absolute;
+      left: 64px;
+      bottom: 11px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--dk-blue);
+      font-size: 9.5px;
+      font-weight: 850;
+      box-shadow: 0 7px 18px rgba(13, 63, 102, 0.14);
+      white-space: nowrap;
+    }
+
+    .online-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #20bd78;
+    }
+
+    .mini-kicker {
+      margin: 0 0 4px;
+      color: var(--dk-gold);
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    .doctor-heading {
+      margin: 0 0 9px;
+      color: var(--dk-blue);
+      font-size: 19px;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .doctor-cta {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 999px;
+      background: var(--dk-blue);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 850;
+      box-shadow: 0 9px 20px rgba(13, 63, 102, 0.2);
+    }
+
+    .doctor-side-note {
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      z-index: 3;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: var(--dk-gold);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 18px rgba(200, 161, 90, 0.24);
+      transform: rotate(2deg);
+    }
+
+    .copy-options {
+      clear: both;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .option-card {
+      border: 1px solid var(--dk-border);
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 13px;
+    }
+
+    .option-card strong {
+      display: block;
+      color: var(--dk-blue);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .option-card p {
+      margin: 0;
+      color: var(--dk-muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .dev-notes {
+      clear: both;
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid var(--dk-border);
+    }
+
+    .dev-notes h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: var(--dk-blue);
+    }
+
+    .dev-notes ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #4c5b66;
+      font-size: 13.5px;
+      line-height: 1.58;
+    }
+
+    @keyframes stickerIn {
+      from { opacity: 0; transform: translateY(8px) rotate(1deg) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    }
+
+    @media (max-width: 620px) {
+      body { padding: 26px 12px 70px; }
+
+      .article {
+        font-size: 16px;
+        line-height: 1.62;
+      }
+
+      .doctor-sticker {
+        float: none;
+        width: 100%;
+        margin: 18px 0 18px;
+      }
+
+      .doctor-sticker-card {
+        min-height: 104px;
+        padding: 14px 13px 13px 112px;
+        border-radius: 24px;
+      }
+
+      .doctor-sticker-card::after {
+        display: none;
+      }
+
+      .doctor-cutout-wrap {
+        left: 4px;
+        width: 108px;
+        height: 128px;
+      }
+
+      .doctor-halo {
+        width: 82px;
+        height: 82px;
+        left: 11px;
+        bottom: 10px;
+      }
+
+      .doctor-cutout {
+        width: 108px;
+        height: 128px;
+        left: -2px;
+      }
+
+      .online-pill {
+        left: 56px;
+        bottom: 9px;
+        font-size: 9px;
+      }
+
+      .doctor-side-note {
+        top: -9px;
+        right: 14px;
+        font-size: 9.5px;
+      }
+
+      .doctor-heading {
+        font-size: 17px;
+        margin-bottom: 8px;
+      }
+
+      .doctor-cta {
+        width: auto;
+        min-width: 152px;
+      }
+
+      .copy-options {
+        grid-template-columns: 1fr;
+        margin-top: 24px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .doctor-sticker-card {
+        padding-left: 102px;
+      }
+
+      .doctor-cutout-wrap {
+        width: 100px;
+      }
+
+      .doctor-cutout {
+        width: 100px;
+      }
+
+      .doctor-heading {
+        font-size: 16px;
+      }
+
+      .doctor-cta {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="demo-page">
+    <div class="demo-label">Clean doctor sticker magnet</div>
+
+    <article class="article">
+      <p>
+        Veneers can improve the appearance of chipped, stained, uneven, or mildly misaligned teeth. However, the right treatment depends on your tooth structure, bite, gum health, and smile goals.
+      </p>
+
+      <aside class="doctor-sticker" aria-label="Ask a doctor online consultation prompt">
+        <div class="doctor-side-note">Online</div>
+
+        <div class="doctor-cutout-wrap" aria-hidden="true">
+          <span class="doctor-halo"></span>
+          <!-- Replace with real transparent PNG/WebP doctor cutout from Dentakay doctors page assets -->
+          <img
+            class="doctor-cutout"
+            src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=240&q=90"
+            alt=""
+          />
+          <span class="online-pill">Doctor</span>
+        </div>
+
+        <div class="doctor-sticker-card">
+          <p class="mini-kicker">Doctor note</p>
+          <h1 class="doctor-heading">Ask a doctor.</h1>
+          <button class="doctor-cta">Book free consult</button>
+        </div>
+      </aside>
+
+      <p>
+        A blog article can help you compare the options, but it cannot fully assess your smile on its own. During an online consultation, a dentist can review your case and explain whether veneers, crowns, whitening, implants, or another treatment may be more suitable.
+      </p>
+
+      <p>
+        This makes the next step easier because you are not trying to guess from general information. Instead, you get a clearer direction before making travel plans or choosing a treatment package.
+      </p>
+    </article>
+
+    <section class="copy-options" aria-label="Copy options">
+      <div class="option-card">
+        <strong>Most compact</strong>
+        <p>Ask a doctor. Book free consult.</p>
+      </div>
+      <div class="option-card">
+        <strong>Slightly clearer</strong>
+        <p>Not sure? Ask a doctor online.</p>
+      </div>
+      <div class="option-card">
+        <strong>More action-led</strong>
+        <p>Get your smile reviewed online.</p>
+      </div>
+    </section>
+
+    <section class="dev-notes">
+      <h2>Suggestion for dev and manager</h2>
+      <ul>
+        <li>Recommended direction: use this as a visual sticker, not a closable pop-up.</li>
+        <li>Desktop: float it inside the article so text wraps around it naturally.</li>
+        <li>Mobile: keep it as a compact inline card between paragraphs, with no close state or blank-space issue.</li>
+        <li>Use transparent PNG/WebP doctor cutouts from the doctors page assets. The doctor image should do most of the work.</li>
+        <li>Copy should stay extremely minimal because this magnet may appear alongside other blog tools.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

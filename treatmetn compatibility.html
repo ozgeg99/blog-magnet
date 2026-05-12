@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dentakay | Premium Veneer Fit Magnet</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            dk: {
+              navy: '#071a33',
+              blue: '#2f7df6',
+              gold: '#eeb13f',
+              sky: '#62d7ff',
+              text: '#243044',
+              muted: '#64748b',
+              line: '#e3edf7',
+              soft: '#f7fafc',
+            }
+          },
+          boxShadow: {
+            'premium': '0 18px 42px rgba(7, 26, 51, .08)',
+            'btn': '0 10px 20px rgba(238, 177, 63, .25)',
+            'float': '0 16px 28px rgba(7, 26, 51, .15)',
+            'inner-glow': 'inset 0 0 20px rgba(255,255,255,0.5)',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.4s ease-out forwards',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Premium Animations */
+    @keyframes softBlob {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(8deg); }
+    }
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @keyframes badgeRing {
+      0%, 100% { transform: scale(.94); opacity: .4; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes clickPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes clickRing {
+      0%, 100% { transform: scale(.92); opacity: .45; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes lockFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) skewX(-15deg); }
+      50%, 100% { transform: translateX(200%) skewX(-15deg); }
+    }
+
+    .animate-blob { animation: softBlob 4s ease-in-out infinite; }
+    .animate-float { animation: badgeFloat 3s ease-in-out infinite; }
+    .animate-ring { animation: badgeRing 2.4s ease-in-out infinite; }
+    .animate-pulse-btn { animation: clickPulse 2.2s ease-in-out infinite; }
+    .animate-pulse-ring { animation: clickRing 2.2s ease-in-out infinite; }
+    .animate-lock { animation: lockFloat 2.4s ease-in-out infinite; }
+
+    /* Custom Backgrounds & Gradients */
+    .bg-glass {
+      background: radial-gradient(circle at 85% 0%, rgba(238,177,63,.15), transparent 28%),
+                  radial-gradient(circle at 0% 100%, rgba(98,215,255,.12), transparent 32%),
+                  #ffffff;
+    }
+    
+    .score-ring {
+      --score: 0deg;
+      background: conic-gradient(theme('colors.dk.gold') var(--score), #edf3fa 0);
+      transition: --score 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Screen Management (The fix for the disappearing bug) */
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    /* Base Answer Button Transitions */
+    .answer-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Mobile-specific adjustments to keep it docked and usable */
+    @media (max-width: 1023px) {
+      .widget-container {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 50;
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      
+      /* Compact styling for the START state ONLY on mobile */
+      .widget-container[data-state="start"] .start-screen-inner {
+        flex-direction: row;
+        text-align: left;
+        padding: 12px 16px;
+        align-items: center;
+        justify-content: space-between;
+        min-height: auto;
+      }
+      .widget-container[data-state="start"] .badge-container {
+        width: 48px; height: 48px;
+        margin: 0;
+        transform: scale(0.8);
+      }
+      .widget-container[data-state="start"] .badge-container > div:last-child {
+        width: 24px; height: 28px; font-size: 14px;
+      }
+      .widget-container[data-state="start"] .title-container {
+        flex: 1;
+        margin-left: 12px;
+        align-items: flex-start;
+      }
+      .widget-container[data-state="start"] .title-container h2 {
+        font-size: 16px;
+        margin-bottom: 2px;
+        max-width: none;
+      }
+      .widget-container[data-state="start"] .title-container p { display: none; }
+      .widget-container[data-state="start"] .start-btn {
+        width: 72px; height: 40px;
+        border-radius: 9999px;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .widget-container[data-state="start"] .start-btn span,
+      .widget-container[data-state="start"] .start-btn br { display: none; }
+      .widget-container[data-state="start"] .bg-blob,
+      .widget-container[data-state="start"] .mini-label { display: none; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-dk-text font-sans antialiased pb-40 lg:pb-12 pt-6 lg:pt-12 px-4 selection:bg-dk-sky/30">
+
+  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start">
+    
+    <!-- Left Column: Article Content -->
+    <main class="bg-white rounded-[2rem] p-6 lg:p-10 shadow-premium border border-slate-100">
+      <h1 class="text-3xl lg:text-[42px] font-black text-dk-navy tracking-tight mb-6 leading-tight">
+        Are Veneers Worth It?
+      </h1>
+      <div class="space-y-5 text-lg text-slate-600 leading-relaxed font-medium">
+        <p>Veneers can improve colour, shape, and symmetry, but they are not the right answer for every smile. The best treatment depends on your natural teeth, bite, restorations, and personal goals.</p>
+        
+        <p class="lg:hidden text-sm bg-blue-50 text-dk-blue p-4 rounded-2xl font-bold border border-blue-100">
+          Mobile Tip: The veneer check is docked at the bottom of your screen. Tap "Click to check" to find out if you're a candidate.
+        </p>
+
+        <p>For some patients, veneers are a conservative cosmetic option. For others, crowns, implants, orthodontics, whitening, or a combined smile design may be more suitable.</p>
+        
+        <div class="my-8 rounded-3xl min-h-[160px] bg-gradient-to-br from-dk-blue/5 to-dk-gold/10 border border-dashed border-blue-200 flex items-center justify-center text-slate-400 font-bold text-center p-6">
+          <p>Example: In-article imagery or secondary content block.</p>
+        </div>
+        
+        <p>The most important question is not whether veneers are popular. It is whether your teeth, bite, enamel, and expectations make veneers a suitable choice.</p>
+        
+        <p>A dentist will usually look at tooth structure, gum health, smile line, previous restorations, grinding habits, and the level of change you want before confirming the right plan.</p>
+      </div>
+    </main>
+
+    <aside class="relative w-full" aria-label="Treatment suitability sidebar">
+      <!-- Widget Wrapper -->
+      <div id="widgetWrapper" data-state="start" class="widget-container bg-glass rounded-[2rem] shadow-premium border border-slate-100/60 overflow-hidden lg:sticky lg:top-8 transition-shadow duration-300">
+        
+        <!-- Screen 1: Start -->
+        <div id="screen-start" class="screen active flex-col start-screen-inner min-h-[280px] p-6 lg:p-8 relative isolate items-center justify-center text-center">
+          <!-- Decorative Blob -->
+          <div class="bg-blob absolute w-40 h-40 rounded-full bg-gradient-to-br from-dk-blue/10 to-dk-gold/20 -z-10 animate-blob top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+          
+          <div class="mini-label absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-dk-blue border border-blue-100 text-[10px] font-black tracking-widest uppercase">
+            🦷 Veneer Check
+          </div>
+
+          <div class="badge-container w-20 h-20 mb-5 rounded-3xl bg-gradient-to-br from-dk-navy to-[#123a66] flex items-center justify-center shadow-float animate-float relative z-10 mx-auto">
+            <div class="absolute -inset-2 rounded-[28px] border border-dk-blue/20 animate-ring"></div>
+            <div class="w-10 h-12 rounded-t-xl rounded-b-2xl bg-gradient-to-b from-white to-blue-50 flex items-center justify-center text-2xl shadow-inner-glow relative z-10">
+              ✨
+            </div>
+          </div>
+
+          <div class="title-container flex flex-col items-center">
+            <h2 class="text-2xl lg:text-[28px] font-black text-dk-navy leading-tight tracking-tight mb-5 max-w-[240px]">
+              Are veneers right for <span class="text-dk-blue">your smile?</span>
+            </h2>
+            <button id="btn-start" class="start-btn relative w-28 h-28 lg:w-32 lg:h-32 rounded-full bg-dk-gold text-dk-navy font-black text-sm shadow-btn hover:-translate-y-1 hover:scale-105 transition-all duration-300 animate-pulse-btn flex flex-col items-center justify-center focus:outline-none focus:ring-4 focus:ring-dk-gold/30">
+              <div class="absolute -inset-2 rounded-full border border-dk-gold/40 animate-pulse-ring"></div>
+              Click<br>to check
+              <span class="absolute right-5 top-5 text-lg rotate-12">↗</span>
+            </button>
+            <p class="text-xs font-bold text-slate-400 mt-4">5 quick answers. Instant direction.</p>
+          </div>
+        </div>
+
+        <!-- Screen 2: Quiz -->
+        <div id="screen-quiz" class="screen flex-col p-5 gap-4">
+          <div class="flex items-center justify-between">
+            <div id="step-indicator" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-dk-blue border border-blue-100 text-xs font-black tracking-wider shadow-sm">
+              1 / 5
+            </div>
+            <div id="progress-dots" class="flex gap-1.5">
+              <!-- Dots injected via JS -->
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center my-2">
+            <div id="q-icon" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-amber-50 border border-slate-100 flex items-center justify-center text-3xl mb-3 shadow-sm">
+              🎯
+            </div>
+            <h3 id="q-title" class="text-xl font-black text-dk-navy tracking-tight text-center leading-tight">
+              Loading...
+            </h3>
+          </div>
+
+          <div id="answers-grid" class="grid grid-cols-2 gap-2.5">
+            <!-- Answers injected via JS -->
+          </div>
+
+          <div class="flex justify-start items-center mt-2 pt-4 border-t border-slate-100/60">
+            <button id="btn-back" class="px-5 py-2.5 rounded-full bg-slate-100 text-slate-500 font-bold text-sm hover:bg-slate-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              ← Back
+            </button>
+          </div>
+          <p class="text-[10px] text-center text-slate-400 font-medium leading-tight mt-1">Guidance only. Requires dentist review.</p>
+        </div>
+
+        <!-- Screen 4: Result -->
+        <div id="screen-result" class="screen flex-col items-center p-6 py-6 gap-3 text-center w-full">
+          
+          <!-- Score Ring -->
+          <div class="relative w-28 h-28 lg:w-32 lg:h-32 rounded-full score-ring flex items-center justify-center shadow-sm mx-auto" id="score-ring">
+            <div class="absolute inset-[8px] rounded-full bg-white shadow-inner"></div>
+            <strong id="score-text" class="relative z-10 text-3xl lg:text-4xl font-black text-dk-navy tracking-tighter">
+              0%
+            </strong>
+          </div>
+
+          <!-- Dynamic Text Block -->
+          <div class="space-y-1.5 w-full mt-2">
+            <div id="result-emoji" class="text-3xl mb-1 animate-float">🎉</div>
+            <h3 id="result-title" class="text-[26px] font-black text-dk-navy tracking-tight leading-tight">
+              Calculating...
+            </h3>
+            <p id="result-subtitle" class="text-[13px] font-bold text-slate-500 max-w-[260px] mx-auto leading-snug">
+              <!-- Injected via JS -->
+            </p>
+          </div>
+
+          <!-- High-Conversion Lead Box -->
+          <div id="conversion-box" class="w-full mt-3 p-5 rounded-3xl bg-gradient-to-br from-dk-navy to-[#0a2448] text-white shadow-float relative overflow-hidden transition-all duration-300">
+             <!-- Decorative shine -->
+             <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-tr from-transparent via-white/5 to-transparent -skew-x-12 translate-x-[-100%] animate-[shimmer_3s_infinite]"></div>
+             
+             <p class="text-[12px] font-black text-dk-gold uppercase tracking-widest mb-3">Unlock Your Smile Plan</p>
+             
+             <ul class="text-left space-y-2 mb-4 text-[13px] font-medium text-blue-100">
+               <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Free doctor review</li>
+               <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> Personalised cost estimate</li>
+               <li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span> No commitment</li>
+             </ul>
+
+            <!-- Lead Form -->
+            <form id="lead-form" class="w-full space-y-3 relative z-10">
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg">📱</span>
+                <input type="tel" id="whatsapp-input" placeholder="Your WhatsApp Number" required class="w-full h-[46px] pl-11 pr-5 rounded-full border border-white/10 bg-white/10 text-white placeholder:text-blue-200/60 text-[14px] font-bold focus:outline-none focus:ring-2 focus:ring-dk-sky focus:bg-white/20 transition-all backdrop-blur-sm">
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-full bg-dk-gold text-dk-navy font-black text-[15px] shadow-btn hover:scale-[1.02] active:scale-[0.98] transition-all focus:outline-none focus:ring-4 focus:ring-dk-gold/30 flex items-center justify-center gap-2">
+                Get Results on WhatsApp 💬
+              </button>
+            </form>
+          </div>
+            
+          <!-- Success Message (Hidden by default) -->
+          <div id="success-msg" class="hidden w-full py-5 px-4 rounded-3xl bg-emerald-50 border border-emerald-100 text-center animate-fade-in mt-2">
+            <div class="text-3xl mb-2 animate-bounce">✨</div>
+            <p class="text-base font-black text-emerald-800 tracking-tight">You're on the list!</p>
+            <p class="text-[13px] font-medium text-emerald-600 mt-1 leading-snug">Our top coordinator will message you on WhatsApp shortly.</p>
+          </div>
+
+          <button id="btn-retake" class="mt-2 text-[11px] font-bold text-slate-400 hover:text-slate-600 transition-colors bg-transparent border-none uppercase tracking-wider">
+            ↺ Retake Quiz
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Data Structure
+      const questions = [
+        {
+          icon: '🎯',
+          title: 'What do you want to improve?',
+          answers: [
+            { icon: '🟡', label: 'Stains', score: 2, tag: 'colour' },
+            { icon: '↔️', label: 'Gaps', score: 2, tag: 'gaps' },
+            { icon: '〰️', label: 'Shape', score: 2, tag: 'shape' },
+            { icon: '🪨', label: 'Chips', score: 1, tag: 'chips' },
+            { icon: '📐', label: 'Crooked', score: 0, tag: 'alignment' },
+            { icon: '➖', label: 'Missing', score: -3, tag: 'missing' }
+          ]
+        },
+        {
+          icon: '🪞',
+          title: 'Do you still have front teeth?',
+          answers: [
+            { icon: '🦷', label: 'Natural', score: 2, tag: 'natural teeth' },
+            { icon: '🔧', label: 'Filled', score: 0, tag: 'restorations' },
+            { icon: '➖', label: 'Missing', score: -3, tag: 'missing teeth' },
+            { icon: '❔', label: 'Unsure', score: 0, tag: 'review' }
+          ]
+        },
+        {
+          icon: '📐',
+          title: 'How straight are your teeth?',
+          answers: [
+            { icon: '✅', label: 'Straight', score: 2, tag: 'straight' },
+            { icon: '↔️', label: 'Mild gaps', score: 1, tag: 'mild spacing' },
+            { icon: '🌀', label: 'Crowded', score: -1, tag: 'alignment review' },
+            { icon: '⚠️', label: 'Bite issue', score: -1, tag: 'bite review' }
+          ]
+        },
+        {
+          icon: '✨',
+          title: 'What result do you want?',
+          answers: [
+            { icon: '🌿', label: 'Natural', score: 2, tag: 'natural goal' },
+            { icon: '💎', label: 'Brighter', score: 2, tag: 'bright smile' },
+            { icon: '⚖️', label: 'Symmetry', score: 2, tag: 'symmetry' },
+            { icon: '🌟', label: 'Full glow', score: 2, tag: 'full plan' }
+          ]
+        },
+        {
+          icon: '🌙',
+          title: 'Do you grind your teeth?',
+          answers: [
+            { icon: '✅', label: 'No', score: 2, tag: 'no grinding' },
+            { icon: '〰️', label: 'Sometimes', score: 1, tag: 'grinding check' },
+            { icon: '⚠️', label: 'Often', score: -1, tag: 'grinding review' },
+            { icon: '❔', label: 'Unsure', score: 0, tag: 'review' }
+          ]
+        }
+      ];
+
+      // 2. DOM Elements
+      const wrapper = document.getElementById('widgetWrapper');
+      const screens = {
+        start: document.getElementById('screen-start'),
+        quiz: document.getElementById('screen-quiz'),
+        result: document.getElementById('screen-result')
+      };
+      
+      const btnStart = document.getElementById('btn-start');
+      const btnBack = document.getElementById('btn-back');
+      const btnRetake = document.getElementById('btn-retake');
+      
+      const leadForm = document.getElementById('lead-form');
+      const successMsg = document.getElementById('success-msg');
+      
+      const elStep = document.getElementById('step-indicator');
+      const elDots = document.getElementById('progress-dots');
+      const elQIcon = document.getElementById('q-icon');
+      const elQTitle = document.getElementById('q-title');
+      const elAnswers = document.getElementById('answers-grid');
+      
+      const elScoreRing = document.getElementById('score-ring');
+      const elScoreText = document.getElementById('score-text');
+      const elResultTitle = document.getElementById('result-title');
+      const elResultEmoji = document.getElementById('result-emoji');
+      const elResultSubtitle = document.getElementById('result-subtitle');
+      const elConversionBox = document.getElementById('conversion-box');
+
+      // 3. State Variables
+      let currentScreen = 'start';
+      let currentQuestionIdx = 0;
+      let selections = Array(questions.length).fill(null);
+      let calculatedResult = null;
+
+      // 4. Core Logic & Rendering
+      
+      // Fixed switchScreen: Removes timeouts to prevent the disappearing bug
+      function switchScreen(screenName) {
+        // Update Data Attribute for mobile CSS rules
+        wrapper.setAttribute('data-state', screenName);
+        
+        // Hide all screens completely
+        Object.values(screens).forEach(s => {
+          s.classList.remove('active');
+        });
+
+        // Show target screen immediately
+        currentScreen = screenName;
+        const target = screens[screenName];
+        target.classList.add('active');
+        
+        // Scroll to top of widget on mobile if it expanded
+        if (window.innerWidth < 1024) {
+          wrapper.scrollTop = 0;
+        }
+      }
+
+      function renderDots() {
+        const answeredCount = selections.filter(Boolean).length;
+        elDots.innerHTML = questions.map((_, i) => `
+          <div class="w-2 h-2 rounded-full transition-colors duration-300 ${i < answeredCount ? 'bg-dk-gold' : 'bg-slate-200'}"></div>
+        `).join('');
+      }
+
+      function renderQuestion() {
+        const q = questions[currentQuestionIdx];
+        elStep.textContent = `${currentQuestionIdx + 1} / ${questions.length}`;
+        elQIcon.textContent = q.icon;
+        elQTitle.textContent = q.title;
+        
+        btnBack.disabled = currentQuestionIdx === 0;
+
+        elAnswers.innerHTML = q.answers.map((ans, i) => {
+          const isSelected = selections[currentQuestionIdx]?.label === ans.label;
+          return `
+            <button type="button" data-idx="${i}" class="answer-btn min-h-[72px] p-2 rounded-2xl border-2 flex flex-col items-center justify-center gap-1.5
+              ${isSelected 
+                ? 'bg-dk-navy border-dk-navy text-white shadow-md transform -translate-y-0.5' 
+                : 'bg-white border-slate-100 text-slate-600 hover:border-blue-200 hover:bg-blue-50/50'}">
+              <span class="text-[22px] leading-none ${isSelected ? '' : 'opacity-90'}">${ans.icon}</span>
+              <span class="text-[11px] font-black tracking-tight leading-none ${isSelected ? 'text-dk-gold' : ''}">${ans.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        renderDots();
+      }
+
+      function calculateScore() {
+        const score = selections.reduce((sum, item) => sum + (item ? item.score : 0), 0);
+        const tags = selections.filter(Boolean).map(item => item.tag);
+        const joinedTags = tags.join(' ');
+        
+        const hasMissing = joinedTags.includes('missing');
+        const hasMajorFlag = joinedTags.includes('bite review') || joinedTags.includes('alignment review') || joinedTags.includes('grinding review');
+        const hasSoftFlag = joinedTags.includes('alignment') || joinedTags.includes('grinding check') || joinedTags.includes('restorations') || joinedTags.includes('review');
+
+        let type = 'good';
+        let percent = Math.max(92, Math.min(100, 84 + score * 2));
+
+        if (hasMissing || score <= 0) {
+          type = 'notEnough';
+          percent = Math.max(25, Math.min(55, 40 + score * 2));
+        } else if (hasMajorFlag) {
+          type = 'review';
+          percent = Math.max(68, Math.min(82, 64 + score * 3));
+        } else if (hasSoftFlag || score <= 6) {
+          type = 'review';
+          percent = Math.max(78, Math.min(90, 72 + score * 2));
+        }
+
+        return { percent, type, tags };
+      }
+
+      function renderFinalResult() {
+        const { percent, type, tags } = calculatedResult;
+        
+        // Reset ring to 0 instantly before animating
+        elScoreRing.style.transition = 'none';
+        elScoreRing.style.setProperty('--score', '0deg');
+        
+        // Force reflow and start animation
+        setTimeout(() => {
+          elScoreRing.style.transition = '--score 1.5s cubic-bezier(0.2, 0.8, 0.2, 1)';
+          elScoreRing.style.setProperty('--score', `${(percent / 100) * 360}deg`);
+          
+          // Animate number counting up
+          let curr = 0;
+          const duration = 1500;
+          const interval = 20;
+          const step = percent / (duration / interval);
+          
+          const counter = setInterval(() => {
+            curr += step;
+            if (curr >= percent) {
+              curr = percent;
+              clearInterval(counter);
+            }
+            elScoreText.textContent = Math.round(curr) + '%';
+          }, interval);
+        }, 50);
+
+        if (type === 'good') {
+          elResultEmoji.textContent = '🎉';
+          elResultTitle.innerHTML = `You're a <span class="text-dk-blue">Great Match!</span>`;
+          elResultSubtitle.textContent = `Your score is ${percent}%. You have ideal conditions for a stunning veneer transformation.`;
+        } else if (type === 'review') {
+          elResultEmoji.textContent = '✨';
+          elResultTitle.innerHTML = `Great <span class="text-dk-blue">Potential!</span>`;
+          elResultSubtitle.textContent = `Your score is ${percent}%. A quick dentist review will perfect your treatment plan.`;
+        } else {
+          elResultEmoji.textContent = '💡';
+          elResultTitle.innerHTML = `Let's <span class="text-dk-blue">Explore Options</span>`;
+          elResultSubtitle.textContent = `Based on your ${percent}% score, veneers or alternative treatments could work beautifully.`;
+        }
+      }
+
+      // 5. Event Listeners
+      
+      btnStart.addEventListener('click', () => {
+        currentQuestionIdx = 0;
+        selections = Array(questions.length).fill(null);
+        switchScreen('quiz');
+        renderQuestion();
+      });
+
+      elAnswers.addEventListener('click', (e) => {
+        const btn = e.target.closest('.answer-btn');
+        if (!btn) return;
+        
+        const idx = parseInt(btn.dataset.idx, 10);
+        selections[currentQuestionIdx] = questions[currentQuestionIdx].answers[idx];
+        
+        // Visual feedback
+        document.querySelectorAll('.answer-btn').forEach(b => {
+          b.classList.remove('bg-dk-navy', 'border-dk-navy', 'text-white', 'shadow-md', '-translate-y-0.5');
+          b.classList.add('bg-white', 'border-slate-100', 'text-slate-600');
+          b.querySelector('span:last-child').classList.remove('text-dk-gold');
+        });
+        
+        btn.classList.add('bg-dk-navy', 'border-dk-navy', 'text-white', 'shadow-md', '-translate-y-0.5');
+        btn.classList.remove('bg-white', 'border-slate-100', 'text-slate-600');
+        btn.querySelector('span:last-child').classList.add('text-dk-gold');
+
+        // Auto-advance
+        setTimeout(() => {
+            if (currentQuestionIdx < questions.length - 1) {
+                currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                calculatedResult = calculateScore();
+                switchScreen('result');
+                renderFinalResult();
+            }
+        }, 350);
+      });
+
+      btnBack.addEventListener('click', () => {
+        if (currentQuestionIdx > 0) {
+          currentQuestionIdx--;
+          renderQuestion();
+        }
+      });
+
+      // Handle the Lead Gate Submission
+      leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('whatsapp-input').value;
+        console.log(`Lead submitted: ${phone} - Score: ${calculatedResult.percent}%`);
+        
+        // Hide form box, show success
+        elConversionBox.classList.add('hidden');
+        successMsg.classList.remove('hidden');
+      });
+
+      btnRetake.addEventListener('click', () => {
+        currentQuestionIdx = 0;
+        selections = Array(questions.length).fill(null);
+        elScoreRing.style.transition = 'none';
+        elScoreRing.style.setProperty('--score', '0deg');
+        elScoreText.textContent = '0%';
+        
+        // Reset Lead Form UI
+        elConversionBox.classList.remove('hidden');
+        successMsg.classList.add('hidden');
+        leadForm.reset();
+        
+        switchScreen('start');
+      });
+
+      // Initialize
+      switchScreen('start');
+    });
+  </script>
+</body>
+</html>
